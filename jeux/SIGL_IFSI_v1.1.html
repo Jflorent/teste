@@ -1,0 +1,339 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#101c2c"><title>SIGL'IFSI · Révisions</title><style>
+:root{color-scheme:dark;--bg:#101c2c;--panel:#1b2c40;--ink:#f3f6fb;--muted:#b4c6d9;--a:#76e5cf;--line:#3a5067;--bad:#ff9c99}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:570px;margin:auto;padding:20px 16px 36px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}h1{font-size:26px;margin:0;letter-spacing:-.7px}h2{font-size:21px;margin:0 0 12px}p{margin:8px 0 14px}small,.muted{color:var(--muted)}.chip{font-size:12px;font-weight:700;color:var(--a);letter-spacing:1.2px;text-transform:uppercase}.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:17px;margin:12px 0}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.stats strong{font-size:24px;display:block;color:var(--a)}.stats span{font-size:12px;color:var(--muted)}button,select,input{font:inherit}button{border:1px solid var(--line);border-radius:14px;background:#243a50;color:var(--ink);padding:13px 15px;min-height:49px;cursor:pointer;text-align:left;width:100%;margin:5px 0;touch-action:manipulation}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--a);outline-offset:2px}button.primary{background:var(--a);color:#08241f;font-weight:800;text-align:center;border:0}button:disabled{opacity:.72;cursor:default}button.correct{border:2px solid var(--a);background:#204b44}button.wrong{border:2px solid var(--bad);background:#57383d}.mode{display:flex;align-items:center;gap:12px}.mode b{display:block}.mode small{display:block}.emoji{font-size:25px;min-width:32px;text-align:center}select,input{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:#101c2c;color:var(--ink);min-height:48px}label{display:block;margin:10px 0 5px;color:var(--muted);font-size:14px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px}.top button,header button{width:auto;font-size:13px;padding:9px 12px;min-height:43px}.bar{height:8px;background:#31465a;border-radius:20px;overflow:hidden;margin:12px 0}.bar>div{height:100%;background:var(--a);transition:width .25s}.sig{font-size:clamp(34px,10vw,62px);font-weight:850;line-height:1.15;letter-spacing:-1px;margin:15px 0}.question{font-size:23px;font-weight:700;line-height:1.35;margin:14px 0}.feedback{border-left:4px solid var(--a);padding:10px 12px;background:#14283a;margin-top:12px;border-radius:8px}.feedback.bad{border-color:var(--bad)}.feedback strong{color:var(--a)}.feedback.bad strong{color:var(--bad)}.row{display:flex;gap:8px}.row button{flex:1;text-align:center}details{border-bottom:1px solid var(--line);padding:12px 0}summary{cursor:pointer;font-weight:650}summary span{color:var(--muted);font-size:13px;font-weight:400}a{color:var(--a)}.hide{display:none!important}.foot{font-size:12px;color:var(--muted);margin:16px 0}#notice{color:#ffd698;font-size:13px}.score{font-size:56px;color:var(--a);font-weight:800;text-align:center;margin:10px 0}button.secondary{background:transparent;text-align:center}.tag{display:inline-block;font-size:12px;padding:3px 8px;border:1px solid var(--line);border-radius:100px;color:var(--muted)}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.head-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}#musicBtn[aria-pressed=true]{border-color:var(--a);color:var(--a)}
+</style></head><body><main><header><div><div class="chip">Lumia · IFSI 2027</div><h1>SIGL'IFSI</h1></div><div class="head-actions"><button id="musicBtn" aria-pressed="false" onclick="toggleMusic()">♫ Musique</button><button id="homeBtn" onclick="home()">Accueil</button></div></header><div id="notice" role="status"></div><section id="app"></section><footer class="foot">Jeu personnel · V1.1 · Hors ligne · Musique originale · Aucun compte requis</footer></main><script>
+const BANK=[
+  {
+    "s": "OMS",
+    "n": "Organisation mondiale de la santé",
+    "t": "Santé publique",
+    "d": "Organisation dont la définition de la santé englobe le bien-être physique, mental et social.",
+    "src": "QR, cours 1",
+    "plus": true
+  },
+  {
+    "s": "SpF",
+    "n": "Santé publique France",
+    "t": "Santé publique",
+    "d": "Surveille, analyse et alerte, notamment lors d'une épidémie.",
+    "src": "Carte 03 — Acteurs de la santé publique",
+    "plus": false
+  },
+  {
+    "s": "ARS",
+    "n": "Agence régionale de santé",
+    "t": "Santé publique",
+    "d": "Pilote et coordonne les acteurs sanitaires au niveau régional.",
+    "src": "Cartes 03 et 24 ; QR",
+    "plus": false
+  },
+  {
+    "s": "CGSS",
+    "n": "Caisse générale de sécurité sociale",
+    "t": "Santé publique",
+    "d": "À La Réunion, gère notamment les branches maladie et retraite.",
+    "src": "Carte 04 — Système de santé",
+    "plus": true
+  },
+  {
+    "s": "C2S",
+    "n": "Complémentaire santé solidaire",
+    "t": "Santé publique",
+    "d": "Facilite l'accès aux soins des personnes aux ressources modestes.",
+    "src": "Carte 04 — Système de santé",
+    "plus": false
+  },
+  {
+    "s": "ALD",
+    "n": "Affection de longue durée",
+    "t": "Santé publique",
+    "d": "Affection nécessitant une prise en charge médicale prolongée.",
+    "src": "Carte 10 — Affection de longue durée",
+    "plus": false
+  },
+  {
+    "s": "IAS",
+    "n": "Infections associées aux soins",
+    "t": "Prévention et infections",
+    "d": "Infections survenant pendant ou après une prise en charge, absentes et non en incubation au début de celle-ci.",
+    "src": "Carte 07 — Les infections",
+    "plus": false
+  },
+  {
+    "s": "VIH",
+    "n": "Virus de l’immunodéficience humaine",
+    "t": "Prévention et infections",
+    "d": "Virus transmissible notamment par voie sexuelle, qui affaiblit le système immunitaire.",
+    "src": "Carte 05 — Maladies infectieuses",
+    "plus": true
+  },
+  {
+    "s": "HPV",
+    "n": "Human papillomavirus (papillomavirus humain)",
+    "t": "Prévention et infections",
+    "d": "Virus recherché par un test de dépistage du cancer du col de l'utérus.",
+    "src": "Carte 18 — Cancers",
+    "plus": true
+  },
+  {
+    "s": "IST",
+    "n": "Infections sexuellement transmissibles",
+    "t": "Prévention et infections",
+    "d": "Infections dont la transmission peut être réduite notamment par le préservatif.",
+    "src": "Carte 19 — Santé sexuelle",
+    "plus": true
+  },
+  {
+    "s": "DIU",
+    "n": "Dispositif intra-utérin",
+    "t": "Prévention et infections",
+    "d": "Contraceptif également appelé stérilet.",
+    "src": "Carte 19 — Santé sexuelle",
+    "plus": true
+  },
+  {
+    "s": "TMS",
+    "n": "Troubles musculo-squelettiques",
+    "t": "Prévention et infections",
+    "d": "Atteintes des muscles, tendons et articulations, parfois liées aux gestes répétitifs.",
+    "src": "Carte 23 — Santé au travail",
+    "plus": true
+  },
+  {
+    "s": "CSAPA",
+    "n": "Centre de soins, d'accompagnement et de prévention en addictologie",
+    "t": "Structures et solidarité",
+    "d": "Propose un accompagnement médical, psychologique et social en addictologie.",
+    "src": "Carte 15 — Addictions",
+    "plus": false
+  },
+  {
+    "s": "PMI",
+    "n": "Protection maternelle et infantile",
+    "t": "Structures et solidarité",
+    "d": "Service départemental de prévention et de suivi des femmes enceintes, parents et enfants de moins de 6 ans.",
+    "src": "Carte 20 — Santé maternelle et infantile",
+    "plus": false
+  },
+  {
+    "s": "CCAS",
+    "n": "Centre communal d'action sociale",
+    "t": "Structures et solidarité",
+    "d": "Accueille, informe et accompagne au niveau communal.",
+    "src": "Carte 26 — Acteurs sociaux",
+    "plus": false
+  },
+  {
+    "s": "CAF",
+    "n": "Caisse d'allocations familiales",
+    "t": "Structures et solidarité",
+    "d": "Gère et verse les prestations familiales et certaines aides sociales.",
+    "src": "Carte 26 — Acteurs sociaux",
+    "plus": false
+  },
+  {
+    "s": "RSA",
+    "n": "Revenu de solidarité active",
+    "t": "Structures et solidarité",
+    "d": "Prestation citée dans le cours parmi celles gérées par la CAF.",
+    "src": "Carte 26 — Acteurs sociaux",
+    "plus": true
+  },
+  {
+    "s": "EHPAD",
+    "n": "Établissement d'hébergement pour personnes âgées dépendantes",
+    "t": "Structures et solidarité",
+    "d": "Structure médico-sociale destinée aux personnes âgées dépendantes.",
+    "src": "QR, cours 2",
+    "plus": true
+  },
+  {
+    "s": "IME",
+    "n": "Institut médico-éducatif",
+    "t": "Structures et solidarité",
+    "d": "Structure médico-sociale destinée aux enfants et adolescents en situation de handicap.",
+    "src": "QR, cours 2",
+    "plus": true
+  },
+  {
+    "s": "MAS",
+    "n": "Maison d'accueil spécialisée",
+    "t": "Structures et solidarité",
+    "d": "Établissement médico-social accueillant des adultes en situation de handicap nécessitant une aide importante.",
+    "src": "QR, cours 2",
+    "plus": true
+  },
+  {
+    "s": "FAM",
+    "n": "Foyer d'accueil médicalisé",
+    "t": "Structures et solidarité",
+    "d": "Structure d'accueil et de soins pour adultes en situation de handicap.",
+    "src": "QR, cours 2",
+    "plus": true
+  },
+  {
+    "s": "CHRS",
+    "n": "Centre d'hébergement et de réinsertion sociale",
+    "t": "Structures et solidarité",
+    "d": "Structure destinée aux personnes en grande difficulté sociale.",
+    "src": "QR, cours 2",
+    "plus": true
+  },
+  {
+    "s": "ESAT",
+    "n": "Établissement et service d'accompagnement par le travail",
+    "t": "Structures et solidarité",
+    "d": "Permet aux personnes en situation de handicap d'exercer une activité professionnelle dans un cadre adapté.",
+    "src": "QR, cours 2",
+    "plus": true
+  },
+  {
+    "s": "MDPH",
+    "n": "Maison départementale des personnes handicapées",
+    "t": "Handicap et autonomie",
+    "d": "Accueille, informe et évalue les besoins des personnes en situation de handicap.",
+    "src": "Carte 12 — Handicap",
+    "plus": false
+  },
+  {
+    "s": "AAH",
+    "n": "Allocation aux adultes handicapés",
+    "t": "Handicap et autonomie",
+    "d": "Aide financière destinée aux adultes handicapés, sous conditions.",
+    "src": "Carte 12 — Handicap",
+    "plus": false
+  },
+  {
+    "s": "PCH",
+    "n": "Prestation de compensation du handicap",
+    "t": "Handicap et autonomie",
+    "d": "Finance certains besoins liés au handicap.",
+    "src": "Carte 12 — Handicap",
+    "plus": false
+  },
+  {
+    "s": "RQTH",
+    "n": "Reconnaissance de la qualité de travailleur handicapé",
+    "t": "Handicap et autonomie",
+    "d": "Favorise l'accès et le maintien dans l'emploi des personnes handicapées.",
+    "src": "Carte 12 — Handicap",
+    "plus": false
+  },
+  {
+    "s": "CDAPH",
+    "n": "Commission des droits et de l'autonomie des personnes handicapées",
+    "t": "Handicap et autonomie",
+    "d": "Décide de nombreux droits et prestations des personnes handicapées.",
+    "src": "Carte 12 — Handicap",
+    "plus": false
+  },
+  {
+    "s": "APA",
+    "n": "Allocation personnalisée d'autonomie",
+    "t": "Handicap et autonomie",
+    "d": "Aide destinée aux personnes âgées de 60 ans et plus en perte d'autonomie, sous conditions.",
+    "src": "Carte 11 — Vieillissement et perte d'autonomie",
+    "plus": false
+  },
+  {
+    "s": "AGGIR",
+    "n": "Autonomie gérontologie groupe iso-ressources",
+    "t": "Handicap et autonomie",
+    "d": "Grille qui évalue la perte d'autonomie et permet de déterminer le GIR.",
+    "src": "Carte 11 — Vieillissement et perte d'autonomie",
+    "plus": true
+  },
+  {
+    "s": "GIR",
+    "n": "Groupe iso-ressources",
+    "t": "Handicap et autonomie",
+    "d": "Niveau de perte d'autonomie déterminé par la grille AGGIR.",
+    "src": "Carte 11 — Vieillissement et perte d'autonomie",
+    "plus": true
+  },
+  {
+    "s": "IDE",
+    "n": "Infirmier diplômé d'État",
+    "t": "Métier et formation",
+    "d": "Évalue, prévient, soigne, coordonne et collabore avec les autres professionnels.",
+    "src": "Thème — Professionnels de santé",
+    "plus": true
+  },
+  {
+    "s": "AS",
+    "n": "Aide-soignant",
+    "t": "Métier et formation",
+    "d": "Accompagne le patient, réalise des soins quotidiens et collabore avec l'infirmier.",
+    "src": "Thème — Professionnels de santé",
+    "plus": true
+  },
+  {
+    "s": "IFSI",
+    "n": "Institut de formation en soins infirmiers",
+    "t": "Métier et formation",
+    "d": "Institut où se déroule la formation conduisant au diplôme d'État d'infirmier.",
+    "src": "Prépa oral",
+    "plus": true
+  },
+  {
+    "s": "CHU",
+    "n": "Centre hospitalier universitaire",
+    "t": "Métier et formation",
+    "d": "Établissement hospitalier associé à des missions universitaires.",
+    "src": "Prépa oral",
+    "plus": true
+  },
+  {
+    "s": "ARE",
+    "n": "Allocation d'aide au retour à l'emploi",
+    "t": "Métier et formation",
+    "d": "Revenu de remplacement versé sous conditions à des demandeurs d'emploi.",
+    "src": "Thème — Dispositifs d'aide",
+    "plus": true
+  },
+  {
+    "s": "ARE-F",
+    "n": "Allocation d'aide au retour à l'emploi formation",
+    "t": "Métier et formation",
+    "d": "Allocation pouvant être versée durant une formation éligible dans la limite des droits.",
+    "src": "Thème — Dispositifs d'aide",
+    "plus": true
+  },
+  {
+    "s": "RFF",
+    "n": "Rémunération de fin de formation",
+    "t": "Métier et formation",
+    "d": "Peut prendre le relais lorsque les droits s'épuisent avant la fin d'une formation éligible.",
+    "src": "Thème — Dispositifs d'aide",
+    "plus": false
+  }
+];
+const DISTRACTORS={"OMS": ["Organisation médicale de solidarité", "Observatoire mondial de la santé", "Office médical de surveillance"], "SpF": ["Service de prévention français", "Surveillance publique française", "Santé préventive France"], "ARS": ["Agence régionale de solidarité", "Autorité régionale de santé", "Agence de régulation sanitaire"], "CGSS": ["Caisse générale de solidarité sociale", "Commission générale de sécurité sanitaire", "Caisse de gestion des services sociaux"], "C2S": ["Couverture santé sociale", "Complémentaire santé sociale", "Couverture sanitaire solidaire"], "ALD": ["Allocation de longue durée", "Affection à limitation durable", "Accompagnement de longue durée"], "IAS": ["Infections acquises en service", "Infections associées à la surveillance", "Incidents associés aux soins"], "VIH": ["Virus de l'infection humaine", "Virus de l'immunité humaine", "Virus de l'inflammation humaine"], "HPV": ["Human polyomavirus (polyomavirus humain)", "Human pneumovirus (pneumovirus humain)", "Human parvovirus (parvovirus humain)"], "IST": ["Infections systémiques transmissibles", "Infections sexuellement traitables", "Infections sanguines transmissibles"], "DIU": ["Dispositif intra-urinaire", "Dispositif d'injection unique", "Dispositif intra-uréthral"], "TMS": ["Troubles musculaires sensitifs", "Troubles moteurs et sensoriels", "Troubles musculo-synoviaux"], "CSAPA": ["Centre de suivi, d'accompagnement et de prévention en addictologie", "Centre de soins, d'assistance et de prévention en addictologie", "Centre de soins, d'accompagnement et de protection en addictologie"], "PMI": ["Prévention maternelle et infantile", "Protection médicale infantile", "Prévention médicale individuelle"], "CCAS": ["Centre communal d'aide sociale", "Conseil communal d'action sociale", "Centre de coordination et d'accompagnement social"], "CAF": ["Caisse d'aide familiale", "Commission des allocations familiales", "Centre d'accompagnement familial"], "RSA": ["Revenu de soutien à l'autonomie", "Revenu de solidarité annuelle", "Ressource de solidarité active"], "EHPAD": ["Établissement d'hospitalisation pour personnes âgées dépendantes", "Établissement d'hébergement pour personnes adultes dépendantes", "Établissement d'hébergement pour personnes âgées désorientées"], "IME": ["Institut médico-épidémiologique", "Institut médico-évaluatif", "Institut médico-économique"], "MAS": ["Maison d'accompagnement social", "Maison d'accueil sanitaire", "Maison d'assistance spécialisée"], "FAM": ["Foyer d'accompagnement médical", "Foyer d’accueil mutualisé", "Foyer d'assistance médicalisée"], "CHRS": ["Centre d'hébergement et de réadaptation sociale", "Centre hospitalier de réinsertion sociale", "Centre d'hébergement et de réhabilitation sociale"], "ESAT": ["Établissement et service d'adaptation au travail", "Établissement et service d'accompagnement thérapeutique", "Établissement et service d'assistance au travail"], "MDPH": ["Maison départementale de protection du handicap", "Mission départementale des personnes handicapées", "Maison départementale de prévention du handicap"], "AAH": ["Allocation d’aide au handicap", "Aide aux adultes handicapés", "Allocation d'accompagnement du handicap"], "PCH": ["Prestation de coordination du handicap", "Programme de compensation du handicap", "Prestation de couverture du handicap"], "RQTH": ["Reconnaissance de la qualification de travailleur handicapé", "Reconnaissance de la qualité de travailleur hospitalier", "Reconnaissance de la qualification de technicien handicapé"], "CDAPH": ["Commission des droits et de l’accompagnement des personnes handicapées", "Commission des droits et de l'assistance des personnes handicapées", "Commission départementale pour l'autonomie des personnes handicapées"], "APA": ["Allocation de protection de l'autonomie", "Aide personnalisée à l'autonomie", "Allocation personnalisée d'assistance"], "AGGIR": ["Autonomie gérontologie grille iso-ressources", "Autonomie globale groupe iso-ressources", "Autonomie gérontologie groupe iso-réadaptation"], "GIR": ["Groupe iso-réadaptation", "Grille iso-ressources", "Groupe individuel de réadaptation"], "IDE": ["Infirmier délégué d'État", "Infirmier diplômé d'établissement", "Infirmier diplômé d’école"], "AS": ["Assistant sanitaire", "Agent sanitaire", "Auxiliaire de santé"], "IFSI": ["Institut de formation et de suivi infirmier", "Institut de formation en sciences infirmières", "Institut de formation sanitaire et infirmière"], "CHU": ["Centre hospitalier d'urgence", "Centre hospitalier unifié", "Centre de haute urgence"], "ARE": ["Allocation d'aide à la recherche d'emploi", "Allocation de réinsertion dans l'emploi", "Allocation de reprise d’emploi"], "ARE-F": ["Allocation d'aide à la recherche d'emploi formation", "Allocation de réinsertion dans l'emploi formation", "Allocation d'aide au retour à l'emploi financement"], "RFF": ["Revenu de fin de formation", "Rémunération forfaitaire de formation", "Ressource de fin de formation"]};
+// Reverse mode uses close, same-length spellings rather than unrelated easy options.
+function reverseChoices(sig){const chars='ABCDEFGHIJKLMNOPQRSTUVWXYZ', positions=[...sig].map((c,i)=>/[A-Za-z0-9]/.test(c)?i:-1).filter(i=>i>=0);let found=new Set();for(let i of positions){for(let c of chars){let a=sig.split('');a[i]=/[a-z]/.test(a[i])?c.toLowerCase():c;let v=a.join('');if(v!==sig)found.add(v)}}let same=BANK.filter(b=>b.s!==sig&&found.has(b.s)).map(b=>b.s);return shuffle([sig,...[...shuffle(same),...shuffle([...found].filter(x=>!same.includes(x)))].slice(0,3)])}
+// Original procedural background music. No assets, network or autoplay.
+let audio=null,musicOn=false,musicTimer=null,musicBus=null,step=0,nextBeat=0;
+const beat=0.56;const chords=[[57,60,64,67],[53,57,60,64],[60,64,67,71],[55,59,62,69]];const melody=[76,72,71,72,69,72,76,74,72,69,67,69,72,74,76,72,79,76,74,72,71,72,74,76,74,71,69,67,69,71,74,72];
+function tone(note,time,duration,volume,type='sine'){const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=440*2**((note-69)/12);g.gain.setValueAtTime(0.0001,time);g.gain.exponentialRampToValueAtTime(volume,time+0.035);g.gain.exponentialRampToValueAtTime(0.0001,time+duration);o.connect(g);g.connect(musicBus);o.start(time);o.stop(time+duration+0.02)}
+function tickMusic(){if(!musicOn||!audio||audio.state!=='running')return;if(nextBeat<audio.currentTime)nextBeat=audio.currentTime+0.05;while(nextBeat<audio.currentTime+0.2){let i=step%32,ch=chords[Math.floor(i/8)];tone(ch[[0,2,1,3][i%4]],nextBeat,beat*1.65,0.065,'triangle');if(i%2===0)tone(melody[i],nextBeat+0.04,beat*1.8,0.035);if(i%8===0){tone(ch[0]-12,nextBeat,beat*6,0.10);tone(ch[2]-12,nextBeat,beat*5,0.032)}step++;nextBeat+=beat}}
+async function toggleMusic(){if(musicOn){stopMusic();return}try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error('unsupported');if(!audio){audio=new AC();musicBus=audio.createGain();musicBus.gain.value=0.32;musicBus.connect(audio.destination)}await audio.resume();musicOn=true;step=0;nextBeat=audio.currentTime+0.07;musicBus.gain.setTargetAtTime(0.32,audio.currentTime,0.04);tickMusic();musicTimer=setInterval(tickMusic,90);$('musicBtn').textContent='♫ Activée';$('musicBtn').setAttribute('aria-pressed','true')}catch(e){$('notice').textContent='Musique indisponible sur ce navigateur.'}}
+function stopMusic(){musicOn=false;clearInterval(musicTimer);if(audio&&musicBus)musicBus.gain.setTargetAtTime(0.0001,audio.currentTime,0.035);$('musicBtn').textContent='♫ Musique';$('musicBtn').setAttribute('aria-pressed','false')}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&musicOn)stopMusic()});
+
+const KEY='sigl-ifsi-v1';let db={xp:0,cards:{},best:0,rounds:0},storage=true;try{const x=localStorage.getItem(KEY);if(x)db=JSON.parse(x)}catch(e){storage=false}function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){storage=false;document.getElementById('notice').textContent='Sauvegarde locale indisponible : la progression reste valable durant cette ouverture.'}}if(!storage)document.getElementById('notice').textContent='Sauvegarde locale indisponible dans ce navigateur.';
+const $=id=>document.getElementById(id), app=$('app');const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/œ/g,'oe').replace(/[^a-z0-9]/g,'');const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};const day=86400000;const card=s=>db.cards[s]||{ok:0,wrong:0,level:0,due:0,last:0,recall:0};const mastered=()=>BANK.filter(b=>card(b.s).level>=3).length;const errors=()=>BANK.filter(b=>card(b.s).wrong>0&&card(b.s).level<3);let session=null,theme='Tous',count=10;
+const modes=[['flash','⚡','Flash Sigles','4 choix aux initiales proches · reconnaissance'],['pure','🧠','Mémoire pure','Sans indice · réponse libre'],['reverse','🔁','Le monde à l’envers','Retrouve le sigle'],['mission','🩺','Mission infirmier','Identifie la bonne notion'],['revenge','⚔️','Revanche','Tes erreurs et révisions à échéance']];const themes=['Tous',...new Set(BANK.map(b=>b.t))];
+function home(){session=null;app.innerHTML=`<div class="panel"><div class="chip">Ton tableau de bord</div><div class="stats"><div><strong>${db.xp}</strong><span>XP</span></div><div><strong>${mastered()}/${BANK.length}</strong><span>Sigles acquis*</span></div><div><strong>${errors().length}</strong><span>À retravailler</span></div></div><div class="bar"><div style="width:${mastered()/BANK.length*100}%"></div></div><small>* 3 réussites espacées dont au moins une en rappel libre. Indicateur d'entraînement, pas une garantie.</small></div><div class="panel"><h2>Choisis ta mission</h2><label for="theme">Thème</label><select id="theme">${themes.map(t=>`<option ${t===theme?'selected':''}>${esc(t)}</option>`).join('')}</select><label for="count">Longueur de la manche</label><select id="count"><option value="5" ${count===5?'selected':''}>5 questions · express</option><option value="10" ${count===10?'selected':''}>10 questions · classique</option><option value="20" ${count===20?'selected':''}>20 questions · marathon</option></select>${modes.map(([id,e,n,d])=>`<button class="mode" onclick="start('${id}')"><span class="emoji">${e}</span><span><b>${n}</b><small>${d}</small></span></button>`).join('')}</div><button class="secondary" onclick="lexicon()">📚 Lexique des ${BANK.length} sigles</button><button class="secondary" onclick="exportProgress()">Exporter ma progression pour Lumia Dot</button>`;$('theme').onchange=e=>theme=e.target.value;$('count').onchange=e=>count=Number(e.target.value)}
+function start(mode){let pool=BANK.filter(b=>theme==='Tous'||b.t===theme);if(mode==='mission')pool=pool.filter(b=>!['MAS','FAM','ARE','ARE-F','RFF'].includes(b.s));if(mode==='revenge'){pool=pool.filter(b=>card(b.s).wrong>0&&card(b.s).level<3||card(b.s).ok>0&&card(b.s).due<=Date.now());if(!pool.length){app.innerHTML=`<div class="panel"><h2>Pas encore de revanche !</h2><p>Joue d'abord une manche, ou reviens lorsque tes révisions seront à échéance.</p><button class="primary" onclick="home()">Retour</button></div>`;return}}pool=shuffle(pool).sort((a,b)=>priority(b)-priority(a));session={mode,queue:pool.slice(0,count),i:0,right:0,xp:0,streak:0,miss:[],done:false};question()}
+function priority(b){let c=card(b.s);return (c.wrong>0&&c.level<3?10:0)+(c.ok>0&&c.due<=Date.now()?5:0)+(c.ok===0?3:0)}
+function question(){let s=session,b=s.queue[s.i],mode=s.mode==='revenge'?(s.i%2?'pure':'flash'):s.mode;s.current=mode;s.answered=false;s.choice=null;let prompt=mode==='reverse'?b.n:mode==='mission'?b.d:b.s;let label=mode==='reverse'?'Quel est le sigle exact ?':mode==='mission'?'Quel sigle correspond à cette description ?':'Que signifie ce sigle ?';let choices=[];if(mode!=='pure'){if(mode==='flash')choices=shuffle([b.n,...DISTRACTORS[b.s]]);else if(mode==='reverse')choices=reverseChoices(b.s);else{let local=shuffle(BANK.filter(x=>x.s!==b.s&&x.t===b.t));let others=shuffle(BANK.filter(x=>x.s!==b.s&&x.t!==b.t));choices=shuffle([b,...[...local,...others].slice(0,3)]).map(x=>x.s)}s.answer=mode==='flash'?b.n:b.s}s.choices=choices;app.innerHTML=`<div class="top"><span class="tag">${s.i+1} / ${s.queue.length}</span><span>🔥 ${s.streak} &nbsp; +${s.xp} XP</span></div><div class="bar"><div style="width:${s.i/s.queue.length*100}%"></div></div><div class="panel"><div class="chip">${esc(b.t)}</div><p class="muted">${label}</p><div class="${mode==='pure'||mode==='flash'?'sig':'question'}">${esc(prompt)}</div><div id="answers">${mode==='pure'?`<label for="response">Ta réponse</label><input id="response" placeholder="Écris le développement…" autocomplete="off" enterkeyhint="go"><button class="primary" onclick="submitText()">Valider</button>`:choices.map((x,i)=>`<button data-index="${i}" onclick="choose(${i})">${esc(x)}</button>`).join('')}<button class="secondary" onclick="mark(false,true)">Je ne sais pas</button></div><div id="result" aria-live="polite"></div></div>`;if(mode==='pure')$('response').onkeydown=e=>{if(e.key==='Enter')submitText()}}
+function choose(i){if(session.answered)return;session.choice=i;mark(session.choices[i]===session.answer,false)}
+function variants(b){let v=[b.n];let extra={'HPV':['papillomavirus humain','papillomavirus humains','human papillomavirus'],'AGGIR':['autonomie gerontologique groupe iso ressources','autonomie gerontologique et groupe iso ressources','autonomie gerontologie et groupe iso ressources'],'ARE-F':['allocation de retour a l emploi formation','aide au retour a l emploi formation'],'CSAPA':['centres de soins d accompagnement et de prevention en addictologie'],'IAS':['infection associee aux soins'],'IST':['infection sexuellement transmissible'],'IDE':['infirmiere diplomee d etat'],'AS':['aide soignante'],'ARE':['allocation de retour a l emploi'],'ESAT':['etablissement et service d aide par le travail']};return [...v,...(extra[b.s]||[])].map(norm)}
+function submitText(){if(session.answered)return;let input=$('response').value.trim();if(!input){$('response').focus();return}let b=session.queue[session.i],ok=variants(b).includes(norm(input));if(ok){mark(true,false);return}$('answers').innerHTML=`<p class="muted">Ta réponse : ${esc(input)}</p><p><b>Réponse attendue :</b> ${esc(b.n)}</p><p class="muted">Une formulation équivalente ou une petite faute d'orthographe peut être juste. Les mots essentiels doivent être présents.</p><div class="row"><button onclick="mark(true,false,true)">J'avais juste</button><button onclick="mark(false,false)">J'avais faux</button></div>`}
+function mark(ok,skip,manual=false){let s=session;if(s.answered)return;s.answered=true;let b=s.queue[s.i],c=card(b.s),now=Date.now();if(ok){s.right++;s.streak++;let points=s.current==='pure'?20:10;s.xp+=points;db.xp+=points;let previous=c.level||0;if(s.current==='pure')c.recall=(c.recall||0)+1;if(!c.last||now-c.last>=day){c.level=Math.min(3,previous+1)}if(c.level===3&&!c.recall)c.level=2;c.ok++;c.due=now+[0,1,3,7][c.level]*day}else{s.streak=0;c.wrong++;c.level=0;c.due=now;c.recall=0;s.miss.push(b.s)}c.last=now;db.cards[b.s]=c;save();let buttons=[...$('answers').querySelectorAll('button')];buttons.forEach(x=>{x.disabled=true;let i=x.dataset.index;if(i!==undefined){if(s.choices[Number(i)]===s.answer)x.classList.add('correct');else if(Number(i)===s.choice)x.classList.add('wrong')}});if($('response'))$('response').disabled=true;$('result').innerHTML=`<div class="feedback ${ok?'':'bad'}"><strong>${ok?'✓ Bonne réponse'+(manual?' (auto-évaluée)':''):skip?'À mémoriser':'✗ Pas encore acquis'}</strong><p><b>${esc(b.s)} — ${esc(b.n)}</b></p><p>${esc(b.d)}</p>${s.current==='flash'||s.current==='reverse'?'<p class="muted"><small>Les autres propositions sont des leurres : mémorise uniquement la réponse exacte.</small></p>':''}<small>${esc(b.src)}${b.plus?' · développement complété hors du cours':''}</small></div><button class="primary" onclick="next()">${s.i===s.queue.length-1?'Voir mon résultat':'Question suivante →'}</button>`}
+function next(){if(!session.answered)return;session.i++;if(session.i<session.queue.length)question();else finish()}
+function finish(){let s=session;if(!s.done){s.done=true;db.rounds++;db.best=Math.max(db.best,s.xp);save()}app.innerHTML=`<div class="panel"><div class="chip">Mission terminée</div><div class="score">${s.right}/${s.queue.length}</div><h2 style="text-align:center">${s.right===s.queue.length?'Sans faute !':s.right/s.queue.length>=.7?'Belle progression !':'Encore un peu d’entraînement !'}</h2><div class="stats"><div><strong>+${s.xp}</strong><span>XP gagnés</span></div><div><strong>${Math.round(s.right/s.queue.length*100)}%</strong><span>Réussite</span></div><div><strong>${db.best}</strong><span>Record XP</span></div></div>${s.miss.length?`<p><b>À revoir :</b> ${s.miss.map(esc).join(' · ')}</p>`:'<p>Tu peux maintenant passer en mémoire pure.</p>'}<button class="primary" onclick="start('revenge')">Revanche</button><button onclick="start('${s.mode}')">Rejouer ce mode</button><button class="secondary" onclick="home()">Accueil</button></div>`}
+function lexicon(){app.innerHTML=`<div class="panel"><h2>Lexique · ${BANK.length} sigles</h2><input id="search" placeholder="Chercher un sigle ou un mot…" oninput="filterLex(this.value)"><div id="lex"></div><p class="foot">Les développements absents des cours sont indiqués comme compléments. ESAT : intitulé actuel « accompagnement par le travail » ; l'ancien intitulé « aide par le travail » reste accepté.</p><button class="secondary" onclick="home()">Accueil</button></div>`;filterLex('')}
+function filterLex(q){$('lex').innerHTML=BANK.filter(b=>norm([b.s,b.n,b.t,b.d].join(' ')).includes(norm(q))).map(b=>`<details><summary>${esc(b.s)} <span>· ${esc(b.t)}</span></summary><p><b>${esc(b.n)}</b></p><p>${esc(b.d)}</p><small>${esc(b.src)}${b.plus?' · complément hors cours':''}</small></details>`).join('')||'<p>Aucun résultat.</p>'}
+function exportProgress(){let data={version:1,date:new Date().toISOString(),...db};let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='SIGL_IFSI_progression.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}home();
+</script></body></html>
