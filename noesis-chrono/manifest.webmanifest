@@ -1,0 +1,18 @@
+{
+  "id": "./",
+  "name": "NOESIS Chrono",
+  "short_name": "NOESIS Chrono",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#101820",
+  "theme_color": "#101820",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
